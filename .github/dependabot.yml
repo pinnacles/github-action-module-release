@@ -8,3 +8,19 @@ updates:
       interval: monthly
     commit-message:
       prefix: "ci(github-actions):"
+  - package-ecosystem: "github-actions"
+    directories:
+      - "/.github/actions/create-release-pr-for-gem"
+      - "/.github/actions/create-release-pr-for-npm"
+      - "/.github/actions/create-release-pr-for-python"
+      - "/.github/actions/release-by-merge"
+      - "/.github/actions/release-by-release-pr"
+      - "/.github/actions/validate-pr-title"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      github_actions:
+        patterns:
+          - "*"
