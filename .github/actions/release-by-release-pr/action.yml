@@ -22,7 +22,7 @@ runs:
         fi
       shell: bash
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 2
         ref: ${{ inputs.base-branch }}
@@ -48,11 +48,12 @@ runs:
         git push origin "$VERSION"
       shell: bash
     - name: Create Release
-      uses: actions/create-release@v1
+      uses: softprops/action-gh-release@v3 # actions/create-release（アーカイブ済み）の置き換え
       env:
         GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
       with:
+        token: ${{ env.GITHUB_TOKEN }}
         tag_name: ${{ steps.parse_version.outputs.version }}
-        release_name: ${{ steps.parse_version.outputs.version }}
+        name: ${{ steps.parse_version.outputs.version }}
         body: ${{ github.event.pull_request.body }}
         prerelease: ${{ inputs.prerelease }}
