@@ -8,13 +8,13 @@ runs:
   using: "composite"
   steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 2
 
     - name: Conventional Changelog Action
       id: changelog
-      uses: TriPSs/conventional-changelog-action@v5
+      uses: TriPSs/conventional-changelog-action@v6
       with:
         preset: conventionalcommits
         skip-version-file: true
@@ -23,13 +23,17 @@ runs:
         github-token: ${{ env.GITHUB_TOKEN }}
         pre-release: ${{ inputs.pre-release }}
 
+    # actions/create-release（アーカイブ済み・node12）の置き換え。
+    # 同じタグの下書きリリースを上書きしないよう、作成だけを行う gh release create を使う
     - name: Create Release
-      uses: actions/create-release@v1
       if: ${{ steps.changelog.outputs.skipped == 'false' }}
+      shell: bash
       env:
-        GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ steps.changelog.outputs.tag }}
-        release_name: ${{ steps.changelog.outputs.tag }}
-        body: ${{ steps.changelog.outputs.clean_changelog }}
-        prerelease: ${{ inputs.pre-release }}
+        GH_TOKEN: ${{ env.GITHUB_TOKEN }}
+        TAG: ${{ steps.changelog.outputs.tag }}
+        BODY: ${{ steps.changelog.outputs.clean_changelog }}
+        PRERELEASE: ${{ inputs.pre-release }}
+      run: |
+        args=()
+        if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+        gh release create "$TAG" --repo "${{ github.repository }}" --title "$TAG" --notes "$BODY" --verify-tag "${args[@]}"
