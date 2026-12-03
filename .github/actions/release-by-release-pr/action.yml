@@ -47,13 +47,16 @@ runs:
         git tag "$VERSION"
         git push origin "$VERSION"
       shell: bash
+    # actions/create-release（アーカイブ済み・node12）の置き換え。
+    # 同じタグの下書きリリースを上書きしないよう、作成だけを行う gh release create を使う
     - name: Create Release
-      uses: softprops/action-gh-release@v3 # actions/create-release（アーカイブ済み）の置き換え
+      shell: bash
       env:
-        GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
-      with:
-        token: ${{ env.GITHUB_TOKEN }}
-        tag_name: ${{ steps.parse_version.outputs.version }}
-        name: ${{ steps.parse_version.outputs.version }}
-        body: ${{ github.event.pull_request.body }}
-        prerelease: ${{ inputs.prerelease }}
+        GH_TOKEN: ${{ env.GITHUB_TOKEN }}
+        TAG: ${{ steps.parse_version.outputs.version }}
+        BODY: ${{ github.event.pull_request.body }}
+        PRERELEASE: ${{ inputs.prerelease }}
+      run: |
+        args=()
+        if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+        gh release create "$TAG" --repo "${{ github.repository }}" --title "$TAG" --notes "$BODY" --verify-tag "${args[@]}"

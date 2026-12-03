@@ -23,14 +23,17 @@ runs:
         github-token: ${{ env.GITHUB_TOKEN }}
         pre-release: ${{ inputs.pre-release }}
 
+    # actions/create-release（アーカイブ済み・node12）の置き換え。
+    # 同じタグの下書きリリースを上書きしないよう、作成だけを行う gh release create を使う
     - name: Create Release
-      uses: softprops/action-gh-release@v3 # actions/create-release（アーカイブ済み）の置き換え
       if: ${{ steps.changelog.outputs.skipped == 'false' }}
+      shell: bash
       env:
-        GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
-      with:
-        token: ${{ env.GITHUB_TOKEN }}
-        tag_name: ${{ steps.changelog.outputs.tag }}
-        name: ${{ steps.changelog.outputs.tag }}
-        body: ${{ steps.changelog.outputs.clean_changelog }}
-        prerelease: ${{ inputs.pre-release }}
+        GH_TOKEN: ${{ env.GITHUB_TOKEN }}
+        TAG: ${{ steps.changelog.outputs.tag }}
+        BODY: ${{ steps.changelog.outputs.clean_changelog }}
+        PRERELEASE: ${{ inputs.pre-release }}
+      run: |
+        args=()
+        if [ "$PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+        gh release create "$TAG" --repo "${{ github.repository }}" --title "$TAG" --notes "$BODY" --verify-tag "${args[@]}"
